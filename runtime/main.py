@@ -85,31 +85,31 @@ async def install(file:UploadFile=File(...),device_id:str|None=Query(default=Non
         Path(name).unlink(missing_ok=True); await file.close()
 @app.get("/screenshot")
 def screenshot(device_id:str|None=Query(default=None),x_runtime_token:str|None=Header(default=None)):
-    auth(x_runtime_token); d=device_id_fn(device_id); data=adb_for(d,"exec-out","screencap","-p").stdout
+    auth(x_runtime_token); d=select_device(device_id); data=adb_for(d,"exec-out","screencap","-p").stdout
     if not data.startswith(b"\x89PNG\r\n\x1a\n"): raise HTTPException(502,"Invalid screenshot data")
     return Response(data,media_type="image/png",headers={"Cache-Control":"no-store"})
 @app.post("/control/tap")
 def tap(req:Tap,device_id:str|None=Query(default=None),x_runtime_token:str|None=Header(default=None)):
-    auth(x_runtime_token); d=device_id_fn(device_id); adb_for(d,"shell","input","tap",str(req.x),str(req.y)); return {"ok":True,"action":"tap"}
+    auth(x_runtime_token); d=select_device(device_id); adb_for(d,"shell","input","tap",str(req.x),str(req.y)); return {"ok":True,"action":"tap"}
 @app.post("/control/swipe")
 def swipe(req:Swipe,device_id:str|None=Query(default=None),x_runtime_token:str|None=Header(default=None)):
-    auth(x_runtime_token); d=device_id_fn(device_id); adb_for(d,"shell","input","swipe",str(req.x1),str(req.y1),str(req.x2),str(req.y2),str(req.duration_ms)); return {"ok":True,"action":"swipe"}
+    auth(x_runtime_token); d=select_device(device_id); adb_for(d,"shell","input","swipe",str(req.x1),str(req.y1),str(req.x2),str(req.y2),str(req.duration_ms)); return {"ok":True,"action":"swipe"}
 @app.post("/control/key")
 def key(req:Key,device_id:str|None=Query(default=None),x_runtime_token:str|None=Header(default=None)):
-    auth(x_runtime_token); d=device_id_fn(device_id); adb_for(d,"shell","input","keyevent","KEYCODE_"+req.key if req.key not in ("VOLUME_UP","VOLUME_DOWN") else "KEYCODE_"+req.key); return {"ok":True,"action":"key","key":req.key}
+    auth(x_runtime_token); d=select_device(device_id); adb_for(d,"shell","input","keyevent","KEYCODE_"+req.key if req.key not in ("VOLUME_UP","VOLUME_DOWN") else "KEYCODE_"+req.key); return {"ok":True,"action":"key","key":req.key}
 @app.post("/control/text")
 def type_text(req:Text,device_id:str|None=Query(default=None),x_runtime_token:str|None=Header(default=None)):
     auth(x_runtime_token)
     if not re.fullmatch(r"[A-Za-z0-9 .,!?@#_+\-]+",req.text): raise HTTPException(422,"Unsupported characters")
-    d=device_id_fn(device_id); adb_for(d,"shell","input","text",req.text.replace(" ","%s")); return {"ok":True,"action":"text"}
+    d=select_device(device_id); adb_for(d,"shell","input","text",req.text.replace(" ","%s")); return {"ok":True,"action":"text"}
 @app.post("/apps/launch")
 def launch(req:Package,device_id:str|None=Query(default=None),x_runtime_token:str|None=Header(default=None)):
-    auth(x_runtime_token); d=device_id_fn(device_id)
+    auth(x_runtime_token); d=select_device(device_id)
     if not re.fullmatch(r"[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)+",req.package_name): raise HTTPException(422,"Invalid package name")
     result=adb_for(d,"shell","monkey","-p",req.package_name,"-c","android.intent.category.LAUNCHER","1")
     return {"ok":True,"device":d,"package_name":req.package_name,"output":result.stdout.decode(errors="replace")[-500:]}
 @app.post("/apps/stop")
 def stop(req:Package,device_id:str|None=Query(default=None),x_runtime_token:str|None=Header(default=None)):
-    auth(x_runtime_token); d=device_id_fn(device_id)
+    auth(x_runtime_token); d=select_device(device_id)
     if not re.fullmatch(r"[A-Za-z0-9_]+(\.[A-Za-z0-9_]+)+",req.package_name): raise HTTPException(422,"Invalid package name")
     adb_for(d,"shell","am","force-stop",req.package_name); return {"ok":True,"action":"force-stop","package_name":req.package_name}

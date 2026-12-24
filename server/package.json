@@ -1,0 +1,9 @@
+{
+  "name": "astra-virtual-phone-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node index.js", "check": "node --check index.js" },
+  "dependencies": { "better-sqlite3": "^11.8.1", "express": "^4.21.2", "helmet": "^8.0.0" },
+  "engines": { "node": ">=20" }
+}

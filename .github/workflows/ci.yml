@@ -18,3 +18,15 @@ jobs:
       - name: Syntax check
         working-directory: server
         run: npm run check
+
+  runtime-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install runtime dependencies
+        run: pip install -r runtime/requirements.txt
+      - name: Compile runtime Python
+        run: python -m py_compile runtime/main.py

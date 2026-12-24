@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101522"><title>AstraVirtualPhone</title><link rel="stylesheet" href="./style.css"></head>
+<body><header><div class="brand"><span class="logo">A</span><div><b>ASTRA</b><small>VIRTUAL PHONE</small></div></div><span id="connection" class="pill">Not connected</span></header>
+<main><section class="hero"><p class="eyebrow">BROWSER CONTROL CENTER</p><h1>Your cloud Android.<br><em>One browser tab.</em></h1><p class="muted">Connect to your AstraVirtualPhone API to view paired devices, installed-app inventory, and activity.</p></section>
+<section class="panel"><h2>Connection</h2><label>API base URL<input id="api" placeholder="https://your-api.example.com" autocomplete="url"></label><label>Owner token<input id="token" type="password" placeholder="Paste owner token" autocomplete="off"></label><div class="actions"><button id="connect">Connect</button><button id="forget" class="secondary">Clear saved connection</button></div><p id="message" class="muted" role="status">Connection details stay in this browser only.</p></section>
+<section class="stats"><article class="panel"><small>PAIRED DEVICES</small><strong id="deviceCount">—</strong></article><article class="panel"><small>INSTALLED APPS</small><strong id="appCount">—</strong></article><article class="panel"><small>LAST SYNC</small><strong id="lastSync">—</strong></article></section>
+<section class="panel"><div class="sectionhead"><h2>Devices</h2><button id="refresh" class="secondary" disabled>Refresh</button></div><div id="devices" class="empty">Connect to load devices.</div></section>
+<section class="panel"><div class="sectionhead"><h2>Installed apps</h2><span class="muted">Select a device above</span></div><div id="apps" class="empty">No device selected.</div></section>
+<section class="panel"><h2>Activity log</h2><div id="events" class="empty">No device selected.</div></section>
+<footer>Inventory-only milestone · App control requires a connected Android runtime bridge.</footer></main><script src="./app.js"></script></body></html>

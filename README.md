@@ -2,11 +2,11 @@
 
 A cloud Android workspace that can be opened by its owner and, with explicit authorization, inspected through a ChatGPT-connected integration.
 
-## Current milestone: device inventory API
+## Current milestone: browser Android control + inventory API
 
 The repository now includes:
 - `server/`: Express + SQLite API, one-time pairing codes, hashed device tokens, inventory snapshots, install/remove event history, owner-only inventory/revoke endpoints.
-- `android-agent/`: Android-agent implementation notes and package visibility requirements.
+- `runtime/`: browser dashboard + FastAPI/ADB control service for installing, launching, stopping, and interacting with Android apps.
 - `docs/API.md`: API contract.
 - `.github/workflows/ci.yml`: Node.js syntax-check workflow.
 
@@ -37,7 +37,7 @@ Then verify `GET /health`. Use the owner token to call `POST /api/pairing-codes`
 
 ## Not deployed yet
 
-The Android APK/agent, browser dashboard, MCP server, and persistent cloud Android runtime are not implemented/deployed yet. The API is a development foundation, not a finished cloud phone. Do not expose it publicly until TLS, rate limiting, secret management, backups, and an authenticated dashboard are configured.
+The browser control dashboard and ADB runtime service are now in the repository, but neither is deployed yet. A separate Linux VM with KVM and an Android AVD is still required; the ADB connection must remain private. The ChatGPT MCP bridge is also not implemented/deployed yet, so ChatGPT cannot yet control the emulator directly. Do not expose it publicly until TLS, rate limiting, secret management, backups, and an authenticated dashboard are configured.
 
 ## Security requirements
 
@@ -45,3 +45,9 @@ The Android APK/agent, browser dashboard, MCP server, and persistent cloud Andro
 - Keep device tokens and MCP credentials in environment secrets, never in Git.
 - Require owner approval for install/uninstall or other device-changing actions.
 - Provide disconnect/revoke controls and audit logs.
+
+## Browser Android runtime
+
+The `runtime/` service is inspired by the VirtualPhone project. It serves a browser dashboard at port 8001 and provides authenticated endpoints for device discovery, screenshots, tap/swipe, navigation keys, constrained text input, APK installation, installed-app listing, app launch, and force-stop.
+
+Configure `RUNTIME_TOKEN` and `ADB_SERVER_SOCKET` in the deployment environment, then run `docker compose -f docker-compose.runtime.yml up --build`. The runtime container is only an ADB client: provide a Linux/KVM Android emulator host and a private ADB route. Do not expose TCP 5037 publicly. See [runtime/README.md](runtime/README.md) and [docs/emulator-runtime.md](docs/emulator-runtime.md).

@@ -1,11 +1,14 @@
 import express from "express";
 import helmet from "helmet";
+import cors from "cors";
 import Database from "better-sqlite3";
 import crypto from "node:crypto";
 
 const app = express();
 app.disable("x-powered-by");
 app.use(helmet());
+const allowedOrigins = (process.env.DASHBOARD_ORIGINS || "http://localhost:8080,http://127.0.0.1:8080,https://zwackhac.github.io").split(",").map(x => x.trim());
+app.use(cors({ origin(origin, callback) { if (!origin || allowedOrigins.includes(origin)) return callback(null, true); callback(new Error("Origin not allowed by AstraVirtualPhone CORS policy")); }, methods: ["GET","POST","DELETE","OPTIONS"], allowedHeaders: ["Content-Type","Authorization"] }));
 app.use(express.json({ limit: "256kb" }));
 
 const db = new Database(process.env.DB_PATH || "astra.sqlite");

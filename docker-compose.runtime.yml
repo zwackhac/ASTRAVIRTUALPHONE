@@ -1,0 +1,12 @@
+services:
+  android-runtime:
+    build: ./runtime
+    container_name: astra-android-runtime
+    restart: unless-stopped
+    environment:
+      RUNTIME_TOKEN: ${RUNTIME_TOKEN:?Set RUNTIME_TOKEN in your deployment environment}
+      ADB_SERVER_SOCKET: ${ADB_SERVER_SOCKET:-}
+    ports:
+      - "8001:8000"
+    security_opt:
+      - no-new-privileges:true

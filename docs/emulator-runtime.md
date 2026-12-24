@@ -29,3 +29,15 @@ adb -s emulator-5554 shell getprop ro.build.version.sdk
 - Do not paste runtime tokens or ADB credentials into public issues or chat.
 - The browser runtime supports APK install, app listing, launch/stop, screenshots, touch/swipe, safe keys, and constrained text entry.
 - The ChatGPT MCP connector is a separate integration milestone. Until it is deployed and explicitly connected, ChatGPT cannot send controls to the runtime automatically.
+
+## Android 14 / API 34 setup
+
+The repository includes [scripts/setup-avd-api34.sh](../scripts/setup-avd-api34.sh). On an x86_64 Linux VM with KVM enabled, first install the Android command-line tools so that `$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/sdkmanager` and `avdmanager` exist, then run:
+
+```sh
+export ANDROID_SDK_ROOT="$HOME/android-sdk"
+bash scripts/setup-avd-api34.sh
+emulator -avd astra_api34 -port 5554 -no-window -no-audio -gpu swiftshader_indirect -no-boot-anim
+```
+
+The script installs the API 34 Google APIs x86_64 system image and creates the `astra_api34` AVD. It does not provision a cloud VM, enable KVM, publish the runtime, or expose ADB. Configure the runtime's `ADB_SERVER_SOCKET` to reach the VM's ADB service over a private network only.

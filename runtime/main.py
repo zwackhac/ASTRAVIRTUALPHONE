@@ -43,7 +43,7 @@ def run_adb(*args, timeout=30):
 def devices():
     lines=run_adb("devices").stdout.decode(errors="replace").splitlines()[1:]
     return [x.split()[0] for x in lines if len(x.split())>1 and x.split()[1]=="device"]
-def device_id(requested):
+def select_device(requested):
     found=devices()
     if requested:
         if requested not in found: raise HTTPException(404,"Device is not connected/authorized")
@@ -64,9 +64,7 @@ def list_devices(x_runtime_token:str|None=Header(default=None)):
     auth(x_runtime_token); return {"devices":devices()}
 @app.get("/apps")
 def list_apps(device_id:str|None=Query(default=None),x_runtime_token:str|None=Header(default=None)):
-    auth(x_runtime_token); d=device_id_fn=device_id
-    d=device_id_fn if d and d in devices() else (device_id(None) if not d else device_id_fn)
-    if d not in devices(): raise HTTPException(404,"Device not connected")
+    auth(x_runtime_token); d=select_device(device_id)
     raw=adb_for(d,"shell","pm","list","packages","-3").stdout.decode(errors="replace")
     names=sorted({line.removeprefix("package:").strip() for line in raw.splitlines() if line.startswith("package:")})
     return {"device":d,"packages":names,"count":len(names)}
@@ -74,7 +72,7 @@ def list_apps(device_id:str|None=Query(default=None),x_runtime_token:str|None=He
 async def install(file:UploadFile=File(...),device_id:str|None=Query(default=None),x_runtime_token:str|None=Header(default=None)):
     auth(x_runtime_token)
     if not file.filename or not file.filename.lower().endswith(".apk"): raise HTTPException(400,"Upload an .apk file")
-    d=device_id_fn(device_id); fd,name=tempfile.mkstemp(suffix=".apk",dir=UPLOADS); size=0
+    d=select_device(device_id); fd,name=tempfile.mkstemp(suffix=".apk",dir=UPLOADS); size=0
     try:
         with os.fdopen(fd,"wb") as out:
             while chunk:=await file.read(1024*1024):
